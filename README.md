@@ -14,7 +14,9 @@ hugotool CMD POST
 
 Available commands follow:
 
-- `update:` Update the date of a post to the current date.
+- `update:` Update a top-level `date` in YAML (`---`) or TOML (`+++`)
+  front matter. The date must be on one line. Posts without a matching date
+  or closing delimiter are left alone.
 - `undraft:` Remove draft status from a post.
 
 By default, the `POST` argument refers to a Markdown (or other supported file

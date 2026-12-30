@@ -22,8 +22,22 @@ update() {
   # be fixed somehow to get to standard compliance.
   newdate="$(date -I'seconds')"
 
-  # We're only supporting TOML right now.
-  sed -E "s/^date = .*?$/date = '${newdate}'/" "${1}" >"${1}.hugotool"
+  # Only edit a top-level date inside a complete front matter block.
+  marker="$(sed -n '1{s/[[:space:]]*$//;p;q;}' "${1}")" || exit 1
+  case ${marker} in
+    ---) field='date[[:blank:]]*:[[:blank:]]'; prefix='date:' ;;
+    +++) field='date[[:blank:]]*='; prefix='date =' ;;
+    *) return 0 ;;
+  esac
+
+  end="$(sed -n "1d; /^${marker}[[:space:]]*$/ { =; q; }" "${1}")" || exit 1
+  if [ -z "${end}" ]; then
+    return 0
+  fi
+
+  # Keep a trailing comment and any carriage return.
+  sed -E "1,${end}s/^${field}[^#[:cntrl:]]*([[:blank:]]#.*|[[:cntrl:]]?)$/${prefix} '${newdate}'\\1/" \
+    "${1}" >"${1}.hugotool" || exit 1
 
   # We're avoiding 'sed -i' as it's a non-POSIX extension, even though it's
   # quite widespread across different implementations. As the goal is to get
